@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>С Новым 2027 годом!</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:linear-gradient(#070b24,#1b2a5c);color:#fff;font-family:system-ui,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:520px;margin:auto;padding:36px 20px}
+h1{font:700 clamp(34px,10vw,54px)/1.15 Georgia,serif;color:#ffd76a;text-shadow:0 0 24px #ffb30088}
+p{margin:16px 0;font-size:18px;line-height:1.5}
+.tree{font-size:110px;margin:8px 0;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.timer{display:flex;justify-content:center;gap:10px;margin:20px 0}
+.timer div{background:#ffffff18;border-radius:14px;padding:10px 0;flex:1;max-width:72px;font-size:13px}
+.timer b{display:block;font-size:28px}
+button{font:600 18px system-ui;background:#e63950;color:#fff;border:0;border-radius:999px;padding:14px 28px;cursor:pointer}
+#wish{min-height:84px;font-size:20px;color:#ffe9ad}
+@media(prefers-reduced-motion:reduce){.tree{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+  <h1 id="title">С Новым<br>2027 годом!</h1>
+  <div class="tree">🎄</div>
+  <p>Друзья, спасибо, что вы есть! Пусть в новом году будет много поводов смеяться, встречаться и радоваться друг за друга. Здоровья, удачи и исполнения желаний!</p>
+  <div class="timer" id="timer"></div>
+  <p><button id="btn">🎁 Открыть предсказание</button></p>
+  <p id="wish"></p>
+</main>
+<script>
+const name=new URLSearchParams(location.search).get('name');
+if(name){title.textContent=name+', с Новым 2027 годом!'}
+const target=new Date(2027,0,1);
+function tick(){
+  let s=Math.floor((target-Date.now())/1000);
+  if(s<=0){timer.innerHTML='<p>🥂 2027 год уже наступил!</p>';return}
+  const v=[[Math.floor(s/86400),'дней'],[Math.floor(s/3600)%24,'часов'],[Math.floor(s/60)%60,'минут'],[s%60,'секунд']];
+  timer.innerHTML=v.map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('');
+  setTimeout(tick,1000);
+}
+tick();
+const wishes=['В 2027 тебя ждёт путешествие, о котором будешь рассказывать весь год ✈️','Деньги начнут находить тебя сами. Ну или хотя бы в карманах зимней куртки 💰','Год подарит новых друзей, а старые станут ещё ближе 🤝','Всё, что откладывалось, наконец получится 🚀','Тебя ждёт много вкусной еды и ни одного понедельника без кофе ☕','Будет повод очень собой гордиться 🏆','Случится приятный сюрприз именно тогда, когда не ждёшь ✨'];
+let last=-1;
+const x=c.getContext('2d');let W,H,sparks=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+size();addEventListener('resize',size);
+const snow=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+1,v:Math.random()+.4}));
+function boom(px,py){
+  const col=`hsl(${Math.random()*360},100%,65%)`;
+  for(let i=0;i<50;i++){const a=Math.random()*6.28,v=Math.random()*4+1;sparks.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:60,col})}
+}
+btn.onclick=()=>{
+  let i;do{i=Math.floor(Math.random()*wishes.length)}while(i===last);
+  last=i;wish.textContent=wishes[i];
+  for(let k=0;k<3;k++)setTimeout(()=>boom(Math.random()*W,Math.random()*H*.5),k*250);
+};
+(function draw(){
+  x.clearRect(0,0,W,H);x.globalAlpha=.8;x.fillStyle='#fff';
+  for(const f of snow){f.y+=f.v;f.x+=Math.sin(f.y/40)*.4;if(f.y>H){f.y=-5;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+  sparks=sparks.filter(p=>p.l-->0);
+  for(const p of sparks){p.x+=p.dx;p.y+=p.dy;p.dy+=.05;x.globalAlpha=p.l/60;x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
